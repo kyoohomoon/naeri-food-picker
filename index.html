@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내리 뭐 먹지?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, #ffe66d 0 12%, transparent 13%),
+        radial-gradient(circle at 84% 18%, #ff6b6b 0 10%, transparent 11%),
+        radial-gradient(circle at 14% 82%, #4ecdc4 0 11%, transparent 12%),
+        linear-gradient(145deg, #fff7d6, #f6f1ff 48%, #e8fff8);
+      color: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 22px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid #111;
+      border-radius: 30px;
+      padding: 28px 22px 24px;
+      box-shadow: 10px 10px 0 #111;
+      backdrop-filter: blur(14px);
+    }
+
+    .badge {
+      width: fit-content;
+      margin: 0 auto 12px;
+      padding: 7px 13px;
+      border: 2px solid #111;
+      border-radius: 999px;
+      background: #ffe66d;
+      font-size: 12px;
+      font-weight: 900;
+      transform: rotate(-2deg);
+      box-shadow: 3px 3px 0 #111;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 950;
+      letter-spacing: -0.06em;
+      text-align: center;
+      line-height: 1.03;
+    }
+
+    .subtitle {
+      margin: 12px 0 24px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #555;
+      text-align: center;
+    }
+
+    .result-box {
+      position: relative;
+      min-height: 166px;
+      border-radius: 26px;
+      background: #111;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 26px 22px;
+      margin-bottom: 22px;
+      border: 3px solid #111;
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .result-box::before {
+      content: "🍚";
+      position: absolute;
+      top: -12px;
+      left: 14px;
+      font-size: 58px;
+      opacity: 0.24;
+      transform: rotate(-18deg);
+    }
+
+    .result-box::after {
+      content: "?";
+      position: absolute;
+      right: 18px;
+      bottom: -24px;
+      font-size: 118px;
+      font-weight: 950;
+      color: rgba(255, 255, 255, 0.12);
+    }
+
+    .result-label {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      color: #ffe66d;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .result {
+      position: relative;
+      z-index: 1;
+      font-size: 42px;
+      font-weight: 950;
+      letter-spacing: -0.06em;
+      word-break: keep-all;
+      text-shadow: 3px 3px 0 rgba(255, 107, 107, 0.65);
+    }
+
+    .shake {
+      animation: pop 0.28s cubic-bezier(.2, 1.3, .3, 1);
+    }
+
+    @keyframes pop {
+      0% { transform: rotate(-2deg) scale(0.94); opacity: 0.6; }
+      55% { transform: rotate(2deg) scale(1.04); opacity: 1; }
+      100% { transform: rotate(0) scale(1); opacity: 1; }
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      resize: vertical;
+      border: 2px solid #111;
+      border-radius: 20px;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      outline: none;
+      background: #fffdf4;
+      color: #111;
+      box-shadow: 4px 4px 0 #111;
+    }
+
+    textarea:focus {
+      background: white;
+      box-shadow: 2px 2px 0 #111;
+      transform: translate(2px, 2px);
+    }
+
+    .hint {
+      margin-top: 9px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.45;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 3px solid #111;
+      border-radius: 17px;
+      padding: 15px 12px;
+      font-size: 15px;
+      font-weight: 950;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 5px 5px 0 #111;
+    }
+
+    button:active {
+      transform: translate(4px, 4px);
+      box-shadow: 1px 1px 0 #111;
+    }
+
+    .primary {
+      background: #ff6b6b;
+      color: #111;
+    }
+
+    .secondary {
+      background: #4ecdc4;
+      color: #111;
+    }
+
+    .list-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 2px dashed #111;
+    }
+
+    .list-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 950;
+      color: #111;
+      margin-bottom: 12px;
+    }
+
+    .count {
+      padding: 4px 9px;
+      background: #ffe66d;
+      border: 2px solid #111;
+      border-radius: 999px;
+      font-size: 11px;
+      box-shadow: 2px 2px 0 #111;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: white;
+      border: 2px solid #111;
+      font-size: 12px;
+      font-weight: 750;
+      color: #111;
+      box-shadow: 2px 2px 0 #111;
+    }
+
+    .disabled {
+      opacity: 0.38;
+      text-decoration: line-through;
+      background: #ddd;
+      box-shadow: none;
+      transform: rotate(-2deg);
+    }
+
+    .footer {
+      margin-top: 19px;
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 380px) {
+      .title {
+        font-size: 32px;
+      }
+
+      .result {
+        font-size: 36px;
+      }
+
+      .app {
+        padding: 24px 18px;
+        box-shadow: 7px 7px 0 #111;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="badge">내리 대학가 생존 룰렛</div>
+    <h1 class="title">내리 뭐 먹지?</h1>
+    <p class="subtitle">고민하다 굶기 전에 일단 뽑자. 싫은 곳은 밑에 적으면 제외됨.</p>
+
+    <section class="result-box" id="resultBox">
+      <div class="result-label">오늘의 운명</div>
+      <div class="result" id="result">눌러서 뽑기</div>
+    </section>
+
+    <label for="banInput">오늘 제외할 식당</label>
+    <textarea id="banInput" placeholder="예: 학식, 맘스터치, 마라탕"></textarea>
+    <div class="hint">쉼표, 띄어쓰기, 줄바꿈으로 구분 가능. 대충 적어도 비슷하면 제외됨.</div>
+
+    <div class="buttons">
+      <button class="primary" onclick="pickRestaurant()">운명의 식당 뽑기</button>
+      <button class="secondary" onclick="resetBanList()">리셋</button>
+    </div>
+
+    <section class="list-box">
+      <div class="list-title">
+        <span>내리 식당 후보</span>
+        <span class="count" id="countText">26곳 생존</span>
+      </div>
+      <div class="chips" id="restaurantList"></div>
+    </section>
+
+    <div class="footer">아이폰 Safari → 공유 버튼 → 홈 화면에 추가하면 가짜 앱 완성.</div>
+  </main>
+
+  <script>
+    const restaurants = [
+      "학식",
+      "휴게실",
+      "셰므아",
+      "소녀식당",
+      "찜닭",
+      "식객",
+      "돈돈",
+      "양꼬치",
+      "명찌",
+      "포케",
+      "하얀집",
+      "다정",
+      "감동까스",
+      "교동",
+      "족발",
+      "마라탕",
+      "쌀국수",
+      "갈비탕",
+      "신전",
+      "치킨",
+      "부리또",
+      "타코",
+      "컵죽",
+      "맘스터치",
+      "감자탕",
+      "고박사 냉면"
+    ];
+
+    const result = document.getElementById("result");
+    const resultBox = document.getElementById("resultBox");
+    const banInput = document.getElementById("banInput");
+    const restaurantList = document.getElementById("restaurantList");
+    const countText = document.getElementById("countText");
+
+    function normalize(text) {
+      return text.replace(/\s+/g, "").toLowerCase();
+    }
+
+    function getBannedWords() {
+      return banInput.value
+        .split(/[\s,，\/]+/)
+        .map(word => word.trim())
+        .filter(Boolean)
+        .map(normalize);
+    }
+
+    function getAvailableRestaurants() {
+      const bannedWords = getBannedWords();
+
+      return restaurants.filter(restaurant => {
+        const normalizedRestaurant = normalize(restaurant);
+        return !bannedWords.some(banned => {
+          return normalizedRestaurant.includes(banned) || banned.includes(normalizedRestaurant);
+        });
+      });
+    }
+
+    function pickRestaurant() {
+      const available = getAvailableRestaurants();
+
+      if (available.length === 0) {
+        result.textContent = "전멸함";
+        animateResult();
+        renderList();
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * available.length);
+      result.textContent = available[randomIndex];
+      animateResult();
+      renderList();
+    }
+
+    function resetBanList() {
+      banInput.value = "";
+      result.textContent = "눌러서 뽑기";
+      renderList();
+      animateResult();
+    }
+
+    function animateResult() {
+      resultBox.classList.remove("shake");
+      void resultBox.offsetWidth;
+      resultBox.classList.add("shake");
+    }
+
+    function renderList() {
+      const bannedWords = getBannedWords();
+      const available = getAvailableRestaurants();
+      restaurantList.innerHTML = "";
+      countText.textContent = `${available.length}곳 생존`;
+
+      restaurants.forEach(restaurant => {
+        const normalizedRestaurant = normalize(restaurant);
+        const isBanned = bannedWords.some(banned => {
+          return normalizedRestaurant.includes(banned) || banned.includes(normalizedRestaurant);
+        });
+
+        const chip = document.createElement("span");
+        chip.className = isBanned ? "chip disabled" : "chip";
+        chip.textContent = restaurant;
+        restaurantList.appendChild(chip);
+      });
+    }
+
+    banInput.addEventListener("input", renderList);
+    renderList();
+  </script>
+</body>
+</html>
